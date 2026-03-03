@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paxton Mwenda — Post Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #0a2218;
+    --deep-green: #0d2e1e;
+    --mid-green: #1a4a2e;
+    --gold: #b8972a;
+    --gold-light: #d4af37;
+    --gold-pale: #e8d5a3;
+    --cream: #f5f0e8;
+    --charcoal: #1a1a1a;
+    --charcoal2: #222;
+    --red-bad: #c0392b;
+    --red-bad-light: #e74c3c;
+    --green-good: #1a7a3c;
+    --green-good-light: #27ae60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--forest);
+    font-family: 'Montserrat', sans-serif;
+    color: var(--cream);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: linear-gradient(180deg, #111 0%, var(--deep-green) 100%);
+    border-right: 1px solid rgba(184,151,42,0.2);
+    width: 320px;
+    min-width: 320px;
+    overflow-y: auto;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 3px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(184,151,42,0.25); border-radius: 2px; }
+
+  .logo-bar {
+    background: #111;
+    border-bottom: 2px solid var(--gold);
+    padding: 18px 22px;
+  }
+  .logo-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 900;
+    color: white;
+    letter-spacing: 0.06em;
+  }
+  .logo-title span { color: var(--gold-light); }
+  .logo-sub {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: rgba(212,175,55,0.6);
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .ctrl-section {
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(184,151,42,0.12);
+  }
+
+  .ctrl-label {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ctrl-label::before {
+    content: '';
+    display: inline-block;
+    width: 12px; height: 1px;
+    background: var(--gold);
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(184,151,42,0.22);
+    border-radius: 5px;
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    padding: 9px 11px;
+    resize: vertical;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--gold-light);
+    background: rgba(255,255,255,0.07);
+  }
+  textarea::placeholder, input::placeholder { color: rgba(255,255,255,0.22); }
+
+  /* Template grid */
+  .tmpl-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .tmpl-card {
+    border: 1.5px solid transparent;
+    border-radius: 7px;
+    padding: 9px 7px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.025);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    text-align: center;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.4;
+  }
+  .tmpl-card:hover { border-color: rgba(184,151,42,0.35); color: var(--gold-pale); }
+  .tmpl-card.active { border-color: var(--gold-light); color: var(--gold-light); background: rgba(184,151,42,0.09); }
+  .tmpl-icon { font-size: 1.1rem; display: block; margin-bottom: 4px; }
+
+  /* Toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+  }
+  .toggle-label { font-size: 0.72rem; color: rgba(255,255,255,0.65); }
+  .toggle { position: relative; width: 36px; height: 19px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; inset: 0;
+    background: rgba(255,255,255,0.09);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+    border: 1px solid rgba(184,151,42,0.25);
+  }
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 13px; height: 13px;
+    left: 2px; top: 2px;
+    background: rgba(255,255,255,0.35);
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+  .toggle input:checked + .toggle-slider { background: var(--gold); border-color: var(--gold-light); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(17px); background: var(--charcoal); }
+
+  /* Color swatches */
+  .color-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .color-swatch {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .color-swatch.active, .color-swatch:hover { border-color: white; transform: scale(1.15); }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--gold-light);
+    margin: 5px 0;
+  }
+
+  /* ── CANVAS AREA ── */
+  .canvas-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 32px;
+    overflow-y: auto;
+    background: var(--forest);
+    background-image:
+      radial-gradient(ellipse at 25% 20%, rgba(26,74,46,0.28) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 85%, rgba(0,0,0,0.5) 0%, transparent 55%);
+  }
+  .canvas-wrap::-webkit-scrollbar { width: 3px; }
+  .canvas-wrap::-webkit-scrollbar-thumb { background: rgba(184,151,42,0.2); border-radius: 2px; }
+
+  .canvas-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 560px;
+    margin-bottom: 18px;
+  }
+  .canvas-title {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(212,175,55,0.55);
+  }
+  .size-tabs {
+    display: flex;
+    gap: 3px;
+    background: rgba(0,0,0,0.35);
+    border-radius: 7px;
+    padding: 3px;
+  }
+  .size-tab {
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: rgba(255,255,255,0.38);
+    transition: all 0.2s;
+    border: none;
+    background: none;
+  }
+  .size-tab.active { background: var(--gold); color: var(--charcoal); }
+
+  /* Post canvas */
+  #postCanvas {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(184,151,42,0.28);
+    box-shadow: 0 24px 70px rgba(0,0,0,0.65), 0 0 0 1px rgba(184,151,42,0.08);
+    transition: all 0.3s;
+    border-radius: 3px;
+  }
+
+  /* Download buttons */
+  .download-btn {
+    margin-top: 16px;
+    display: flex;
+    gap: 9px;
+  }
+  .dl-btn {
+    flex: 1;
+    padding: 11px 16px;
+    border-radius: 7px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .dl-primary {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--charcoal);
+    box-shadow: 0 4px 18px rgba(184,151,42,0.28);
+  }
+  .dl-primary:hover { transform: translateY(-1px); box-shadow: 0 7px 26px rgba(184,151,42,0.38); }
+  .dl-secondary {
+    background: rgba(255,255,255,0.04);
+    color: var(--cream);
+    border: 1px solid rgba(184,151,42,0.28);
+  }
+  .dl-secondary:hover { background: rgba(255,255,255,0.08); }
+
+  select {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(184,151,42,0.22);
+    border-radius: 5px;
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.76rem;
+    padding: 8px 10px;
+    outline: none;
+    cursor: pointer;
+  }
+  select option { background: #1a1a1a; }
+
+  .font-size-display {
+    font-size: 0.67rem;
+    color: var(--gold-pale);
+    text-align: right;
+    margin-top: 2px;
+  }
+
+  input[type="file"] { display: none; }
+  .upload-btn {
+    width: 100%;
+    padding: 9px;
+    border: 1px dashed rgba(184,151,42,0.35);
+    border-radius: 5px;
+    background: rgba(255,255,255,0.02);
+    color: rgba(255,255,255,0.45);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .upload-btn:hover { border-color: var(--gold-light); color: var(--gold-pale); background: rgba(184,151,42,0.05); }
+
+  /* Caption section */
+  .caption-section {
+    margin-top: 20px;
+    width: 100%;
+    max-width: 560px;
+  }
+  .caption-label {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(212,175,55,0.55);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .caption-label::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1px;
+    background: rgba(184,151,42,0.4);
+  }
+  .caption-box {
+    width: 100%;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(184,151,42,0.18);
+    border-radius: 6px;
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    padding: 12px 14px;
+    resize: vertical;
+    outline: none;
+    min-height: 90px;
+    transition: border-color 0.2s;
+  }
+  .caption-box:focus { border-color: rgba(184,151,42,0.45); }
+  .caption-box::placeholder { color: rgba(255,255,255,0.2); }
+
+  .quality-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .quality-btn {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 5px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid rgba(184,151,42,0.22);
+    background: rgba(255,255,255,0.03);
+    color: rgba(255,255,255,0.45);
+    transition: all 0.2s;
+  }
+  .quality-btn.active {
+    background: rgba(184,151,42,0.15);
+    border-color: var(--gold-light);
+    color: var(--gold-light);
+  }
+
+  .footer-note {
+    margin-top: 28px;
+    max-width: 560px;
+    width: 100%;
+    opacity: 0.38;
+    font-size: 0.58rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--gold-pale);
+  }
+
+  /* Teardown label pills */
+  .teardown-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .teardown-pill.bad { background: rgba(192,57,43,0.18); color: #e74c3c; border: 1px solid rgba(192,57,43,0.35); }
+  .teardown-pill.good { background: rgba(26,122,60,0.18); color: #27ae60; border: 1px solid rgba(26,122,60,0.35); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+  <div class="logo-bar">
+    <div class="logo-title">PAXTON.<span>M</span></div>
+    <div class="logo-sub">Post Creator Studio</div>
+  </div>
+
+  <!-- Template -->
+  <div class="ctrl-section">
+    <div class="ctrl-label">Template</div>
+    <div class="tmpl-grid">
+      <div class="tmpl-card active" onclick="setTemplate('bold')" id="tmpl-bold">
+        <span class="tmpl-icon">◼</span>Bold Statement
+      </div>
+      <div class="tmpl-card" onclick="setTemplate('insight')" id="tmpl-insight">
+        <span class="tmpl-icon">◈</span>Framework / Insight
+      </div>
+      <div class="tmpl-card" onclick="setTemplate('bad')" id="tmpl-bad">
+        <span class="tmpl-icon">✕</span>Bad Ad
+      </div>
+      <div class="tmpl-card" onclick="setTemplate('good')" id="tmpl-good">
+        <span class="tmpl-icon">✓</span>Good Ad
+      </div>
+      <div class="tmpl-card" onclick="setTemplate('stat')" id="tmpl-stat">
+        <span class="tmpl-icon">◎</span>Data / Stat
+      </div>
+      <div class="tmpl-card" onclick="setTemplate('cta')" id="tmpl-cta">
+        <span class="tmpl-icon">→</span>Call to Action
+      </div>
+    </div>
+  </div>
+
+  <!-- Headline -->
+  <div class="ctrl-section">
+    <div class="ctrl-label">Headline</div>
+    <textarea id="headline" rows="3" placeholder="Your bold headline here..." oninput="renderPost()">Most landing pages don't fail at design. They fail at the first sentence.</textarea>
+  </div>
+
+  <!-- Body Text -->
+  <div class="ctrl-section">
+    <div class="ctrl-label">Body Text <small style="color:rgba(255,255,255,0.25);font-size:0.7em">(optional)</small></div>
+    <textarea id="bodytext" rows="4" placeholder="Supporting copy..." oninput="renderPost()">If your headline doesn't earn the next line, the rest of your copy doesn't matter. Attention is earned word by word.</textarea>
+  </div>
+
+  <!-- Tag / Label -->
+  <div class="ctrl-section">
+    <div class="ctrl-label">Tag / Label <small style="color:rgba(255,255,255,0.25);font-size:0.7em">(optional)</small></div>
+    <input type="text" id="tagtext" placeholder="e.g. Landing Page Copy" oninput="renderPost()">
+  </div>
+
+  <!-- Stat (for stat template) -->
+  <div class="ctrl-section" id="stat-input-section" style="display:none">
+    <div class="ctrl-label">Stat / Number</div>
+    <input type="text" id="stattext" placeholder="e.g. 3.2x" oninput="renderPost()" value="3.2x">
+    <div style="margin-top:6px">
+    <input type="text" id="statlabel" placeholder="Stat label e.g. ROAS lift" oninput="renderPost()" value="average ROAS lift">
+    </div>
+  </div>
+
+  <!-- Background -->
+  <div class="ctrl-section">
+    <div class="ctrl-label">Background</div>
+    <div class="tmpl-grid" style="margin-bottom:8px">
+      <div class="tmpl-card active" onclick="setBg('dark')" id="bg-dark">
+        <span class="tmpl-icon" style="font-size:0.9rem">⬛</span>Dark
+      </div>
+      <div class="tmpl-card" onclick="setBg('green')" id="bg-green">
+        <span class="tmpl-icon" style="font-size:0.9rem">🟩</span>Forest
+      </div>
+      <div class="tmpl-card" onclick="setBg('light')" id="bg-light">
+        <span class="tmpl-icon" style="font-size:0.9rem">⬜</span>Cream
+      </div>
+      <div class="tmpl-card" onclick="setBg('image')" id="bg-image">
+        <span class="tmpl-icon" style="font-size:0.9rem">🖼</span>Image
+      </div>
+    </div>
+    <div id="image-upload-area" style="display:none">
+      <label class="upload-btn" for="bgImageInput">+ Upload Image</label>
+      <input type="file" id="bgImageInput" accept="image/*" onchange="loadBgImage(event)">
+      <div style="margin-top:8px">
+        <div class="toggle-row">
+          <span class="toggle-label" style="font-size:0.7rem">Overlay opacity</span>
+          <span class="font-size-display" id="overlayVal">70%</span>
+        </div>
+        <input type="range" id="overlayOpacity" min="20" max="95" value="70" oninput="document.getElementById('overlayVal').textContent=this.value+'%'; renderPost()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Headline size -->
+  <div class="ctrl-section">
+    <div class="ctrl-label">Headline Size</div>
+    <input type="range" id="headlineSize" min="20" max="72" value="44" oninput="document.getElementById('sizeVal').textContent=this.value+'px'; renderPost()">
+    <div class="font-size-display" id="sizeVal">44px</div>
+  </div>
+
+  <!-- Accent -->
+  <div class="ctrl-section">
+    <div class="ctrl-label">Accent Tone</div>
+    <div class="color-row">
+      <div class="color-swatch active" style="background:linear-gradient(135deg,#b8972a,#d4af37)" data-accent="gold" onclick="setAccent('gold',this)" title="Gold"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#c9a96e,#f0d89a)" data-accent="champagne" onclick="setAccent('champagne',this)" title="Champagne"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#ffffff,#dddddd)" data-accent="white" onclick="setAccent('white',this)" title="White"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#0a5930,#0d7a40)" data-accent="emerald" onclick="setAccent('emerald',this)" title="Emerald"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#1a4a8a,#2980b9)" data-accent="navy" onclick="setAccent('navy',this)" title="Navy"></div>
+    </div>
+  </div>
+
+  <!-- Toggles -->
+  <div class="ctrl-section">
+    <div class="toggle-row">
+      <span class="toggle-label">Brand Footer</span>
+      <label class="toggle"><input type="checkbox" id="showFooter" checked onchange="renderPost()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-label">Watermark</span>
+      <label class="toggle"><input type="checkbox" id="showWatermark" checked onchange="renderPost()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="toggle-row">
+      <span class="toggle-label">Show Tagline</span>
+      <label class="toggle"><input type="checkbox" id="showTagline" onchange="renderPost()"><span class="toggle-slider"></span></label>
+    </div>
+  </div>
+
+</aside>
+
+<!-- MAIN AREA -->
+<main class="canvas-wrap" style="flex:1">
+
+  <div class="canvas-header">
+    <div class="canvas-title">Live Preview</div>
+    <div class="size-tabs">
+      <button class="size-tab active" onclick="setSize('square',this)">Square 1:1</button>
+      <button class="size-tab" onclick="setSize('portrait',this)">Portrait 4:5</button>
+      <button class="size-tab" onclick="setSize('story',this)">Story 9:16</button>
+    </div>
+  </div>
+
+  <div id="postCanvas" style="width:520px;height:520px;border-radius:3px;">
+    <div id="postInner" style="width:100%;height:100%;position:relative;overflow:hidden;"></div>
+  </div>
+
+  <!-- Download quality -->
+  <div style="width:100%;max-width:520px;margin-top:12px;">
+    <div style="font-size:0.57rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:rgba(212,175,55,0.45);margin-bottom:5px;">Export Quality</div>
+    <div class="quality-row">
+      <button class="quality-btn" onclick="setQuality(1,this)">Standard 1×</button>
+      <button class="quality-btn active" onclick="setQuality(2,this)">High Res 2×</button>
+      <button class="quality-btn" onclick="setQuality(3,this)">Print 3×</button>
+    </div>
+  </div>
+
+  <div class="download-btn" style="width:100%;max-width:520px;">
+    <button class="dl-btn dl-secondary" onclick="copyToClipboard()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copy
+    </button>
+    <button class="dl-btn dl-primary" onclick="downloadPost()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download PNG
+    </button>
+  </div>
+
+  <!-- Post Caption -->
+  <div class="caption-section">
+    <div class="caption-label">Post Caption (Facebook / Instagram)</div>
+    <textarea class="caption-box" id="postCaption" placeholder="Write your post caption here. This won't appear in the image — it's just your copy reference for pasting into the platform.&#10;&#10;Hook line...&#10;&#10;Body...&#10;&#10;CTA + hashtags"></textarea>
+  </div>
+
+  <div class="footer-note">Paxton Mwenda · Digital Marketing & Incrementality Specialist · Nairobi</div>
+
+</main>
+
+<script>
+/* ── STATE ── */
+let state = {
+  template: 'bold',
+  bg: 'dark',
+  bgImage: null,
+  size: 'square',
+  accent: 'gold',
+  headlineSize: 44,
+  overlayOpacity: 70,
+  exportQuality: 2
+};
+
+const SIZES = {
+  square:  { w: 520, h: 520 },
+  portrait:{ w: 520, h: 650 },
+  story:   { w: 520, h: 924 }
+};
+
+const ACCENT_COLORS = {
+  gold:      { main: '#d4af37', light: '#e8d5a3', dark: '#b8972a' },
+  champagne: { main: '#c9a96e', light: '#f0d89a', dark: '#a0804a' },
+  white:     { main: '#ffffff', light: '#ffffff', dark: '#cccccc' },
+  emerald:   { main: '#0d9a50', light: '#a8f0c6', dark: '#0a6e38' },
+  navy:      { main: '#2980b9', light: '#aad4f5', dark: '#1a5a8a' }
+};
+
+/* ── SETTERS ── */
+function setTemplate(t) {
+  state.template = t;
+  document.querySelectorAll('.tmpl-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('tmpl-' + t).classList.add('active');
+  document.getElementById('stat-input-section').style.display = (t === 'stat') ? 'block' : 'none';
+  renderPost();
+}
+
+function setBg(b) {
+  state.bg = b;
+  document.querySelectorAll('[id^="bg-"]').forEach(c => c.classList.remove('active'));
+  document.getElementById('bg-' + b).classList.add('active');
+  document.getElementById('image-upload-area').style.display = (b === 'image') ? 'block' : 'none';
+  renderPost();
+}
+
+function setSize(s, btn) {
+  state.size = s;
+  document.querySelectorAll('.size-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const { w, h } = SIZES[s];
+  const scale = 520 / w;
+  document.getElementById('postCanvas').style.cssText = `width:${w * scale}px;height:${h * scale}px;border-radius:3px;`;
+  renderPost();
+}
+
+function setAccent(a, el) {
+  state.accent = a;
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  renderPost();
+}
+
+function setQuality(q, btn) {
+  state.exportQuality = q;
+  document.querySelectorAll('.quality-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function loadBgImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { state.bgImage = ev.target.result; renderPost(); };
+  reader.readAsDataURL(file);
+}
+
+/* ── HELPERS ── */
+function hexToRgb(hex) {
+  if (!hex || hex[0] !== '#') return '255,255,255';
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+function lightenHex(hex) {
+  try {
+    const r = Math.min(255, parseInt(hex.slice(1,3),16)+45);
+    const g = Math.min(255, parseInt(hex.slice(3,5),16)+45);
+    const b = Math.min(255, parseInt(hex.slice(5,7),16)+45);
+    return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
+  } catch(e) { return hex; }
+}
+function highlightLastWord(text, color) {
+  const words = text.trim().split(' ');
+  if (words.length <= 1) return `<span style="color:${color}">${text}</span>`;
+  const last = words.pop();
+  return `${words.join(' ')} <span style="color:${color}">${last}</span>`;
+}
+
+function getBgCSS() {
+  if (state.bg === 'dark')  return 'background:linear-gradient(145deg,#111111 0%,#1a1a1a 100%);';
+  if (state.bg === 'green') return 'background:linear-gradient(145deg,#0a2218 0%,#1a4a2e 100%);';
+  if (state.bg === 'light') return 'background:linear-gradient(145deg,#f5f0e8 0%,#ede5d0 100%);';
+  if (state.bg === 'image' && state.bgImage) return '';
+  return 'background:linear-gradient(145deg,#111111 0%,#1a1a1a 100%);';
+}
+
+/* ── RENDER ── */
+function renderPost() {
+  const { w, h } = SIZES[state.size];
+  const scale = 520 / w;
+  const pad = Math.round((state.size === 'story' ? 30 : 38) * scale);
+  const accent = ACCENT_COLORS[state.accent];
+  const hSize = Math.round(state.headlineSize * scale);
+  const overlayOp = state.overlayOpacity / 100;
+
+  const isLight = state.bg === 'light';
+  const textColor = isLight ? '#1a1a1a' : '#f5f0e8';
+  const subColor  = isLight ? 'rgba(26,26,26,0.62)' : 'rgba(245,240,232,0.6)';
+  const borderColor = isLight ? 'rgba(26,26,26,0.15)' : `rgba(${hexToRgb(accent.main)},0.22)`;
+  const dark = isLight;
+
+  const headline  = document.getElementById('headline').value || '';
+  const bodytext  = document.getElementById('bodytext').value || '';
+  const tagtext   = document.getElementById('tagtext').value || '';
+  const stattext  = document.getElementById('stattext') ? document.getElementById('stattext').value || '3.2x' : '';
+  const statlabel = document.getElementById('statlabel') ? document.getElementById('statlabel').value || '' : '';
+  const showFooter = document.getElementById('showFooter').checked;
+  const showWatermark = document.getElementById('showWatermark').checked;
+  const showTagline = document.getElementById('showTagline').checked;
+  const wmSize = Math.round(w * 0.18 * scale);
+
+  let imageLayer = '';
+  if (state.bg === 'image' && state.bgImage) {
+    const overlayColor = `rgba(10,34,24,${overlayOp})`;
+    imageLayer = `
+      <div style="position:absolute;inset:0;background-image:url('${state.bgImage}');background-size:cover;background-position:center;z-index:0;"></div>
+      <div style="position:absolute;inset:0;background:${overlayColor};z-index:1;"></div>`;
+  }
+
+  let innerContent = '';
+  const args = [headline, bodytext, tagtext, showFooter, showWatermark, showTagline, hSize, textColor, subColor, borderColor, accent, dark, w * scale, h * scale, pad, wmSize, scale, stattext, statlabel];
+
+  if (state.template === 'bold')    innerContent = buildBoldTemplate(...args);
+  else if (state.template === 'insight') innerContent = buildInsightTemplate(...args);
+  else if (state.template === 'bad')     innerContent = buildTeardownTemplate('bad', ...args);
+  else if (state.template === 'good')    innerContent = buildTeardownTemplate('good', ...args);
+  else if (state.template === 'stat')    innerContent = buildStatTemplate(...args);
+  else if (state.template === 'cta')     innerContent = buildCTATemplate(...args);
+
+  const postInner = document.getElementById('postInner');
+  postInner.style.cssText = `width:100%;height:100%;position:relative;overflow:hidden;${getBgCSS()}`;
+  postInner.innerHTML = imageLayer + `<div style="position:relative;z-index:2;width:100%;height:100%;">${innerContent}</div>`;
+}
+
+/* footer partial */
+function footerHTML(showFooter, showWatermark, pad, w, textColor, subColor, borderColor, accent, wmSize, watermarkChar='PM.') {
+  return `
+    ${showWatermark ? `<div style="position:absolute;bottom:${pad+40}px;right:${pad}px;font-family:'Playfair Display',serif;font-weight:700;font-size:${wmSize}px;color:${textColor};opacity:0.06;letter-spacing:0.05em;line-height:1;pointer-events:none;user-select:none;">${watermarkChar}</div>` : ''}
+    ${showFooter ? `
+    <div style="margin-top:auto;padding-top:${Math.round(pad*0.5)}px;display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid ${borderColor};">
+      <div>
+        <div style="font-family:'Montserrat',sans-serif;font-weight:800;font-size:${Math.max(8,Math.round(w*0.019))}px;letter-spacing:0.22em;text-transform:uppercase;color:${accent.main};">PAXTON MWENDA</div>
+        <div style="font-family:'Montserrat',sans-serif;font-size:${Math.max(7,Math.round(w*0.014))}px;letter-spacing:0.15em;text-transform:uppercase;color:${subColor};margin-top:2px;opacity:0.8;">Digital Marketing & Incrementality · Nairobi</div>
+      </div>
+      <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:${Math.round(w*0.055)}px;color:${textColor};opacity:0.13;letter-spacing:0.06em;">PM.</div>
+    </div>` : ''}
+  `;
+}
+
+/* top bar partial */
+function topBarHTML(accent) {
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:auto;">
+      <div style="width:34px;height:2px;background:${accent.main};"></div>
+      <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end;">
+        <div style="width:20px;height:3px;background:${accent.main};border-radius:1px;"></div>
+        <div style="width:14px;height:3px;background:${accent.main};opacity:0.6;border-radius:1px;"></div>
+        <div style="width:8px;height:3px;background:${accent.main};opacity:0.3;border-radius:1px;"></div>
+      </div>
+    </div>`;
+}
+
+/* ── TEMPLATE BUILDERS ── */
+
+function buildBoldTemplate(headline, bodytext, tagtext, showFooter, showWatermark, showTagline, hSize, textColor, subColor, borderColor, accent, dark, w, h, pad, wmSize, scale) {
+  return `
+    <div style="width:100%;height:100%;display:flex;flex-direction:column;padding:${pad}px;position:relative;">
+      ${topBarHTML(accent)}
+      ${tagtext ? `<div style="display:inline-block;margin-bottom:${Math.round(pad*0.4)}px;padding:3px 10px;background:rgba(${hexToRgb(accent.main)},0.12);border:1px solid rgba(${hexToRgb(accent.main)},0.32);border-radius:3px;font-family:'Montserrat',sans-serif;font-size:${Math.max(8,Math.round(w*0.018))}px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:${accent.main};align-self:flex-start;">${tagtext}</div>` : ''}
+      <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:${hSize}px;line-height:1.1;letter-spacing:-0.01em;color:${textColor};flex:1;display:flex;align-items:center;">
+        <div>${highlightLastWord(headline, accent.main)}</div>
+      </div>
+      ${bodytext ? `<div style="font-family:'Montserrat',sans-serif;font-size:${Math.max(11,Math.round(hSize*0.3))}px;line-height:1.68;color:${subColor};margin-top:${Math.round(pad*0.45)}px;">${bodytext}</div>` : ''}
+      ${showTagline ? `<div style="margin-top:10px;font-family:'Cormorant Garamond',serif;font-size:${Math.round(hSize*0.28)}px;font-style:italic;color:${accent.main};opacity:0.8;">"Copy that converts. Marketing that compounds."</div>` : ''}
+      ${footerHTML(showFooter, showWatermark, pad, w, textColor, subColor, borderColor, accent, wmSize)}
+    </div>`;
+}
+
+function buildInsightTemplate(headline, bodytext, tagtext, showFooter, showWatermark, showTagline, hSize, textColor, subColor, borderColor, accent, dark, w, h, pad, wmSize, scale) {
+  const isLight = state.bg === 'light';
+  return `
+    <div style="width:100%;height:100%;display:flex;flex-direction:column;padding:${pad}px;position:relative;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:${Math.round(pad*0.7)}px;">
+        <div style="width:34px;height:2px;background:${accent.main};"></div>
+        <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:${Math.round(w*0.07)}px;color:${accent.main};opacity:0.13;letter-spacing:-0.02em;">${tagtext || '№'}</div>
+      </div>
+      <div style="display:inline-block;padding:4px 12px;background:${accent.main};border-radius:2px;font-family:'Montserrat',sans-serif;font-size:${Math.max(8,Math.round(w*0.016))}px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:${dark?'#1a1a1a':'#fff'};align-self:flex-start;margin-bottom:${Math.round(pad*0.5)}px;">${tagtext ? tagtext : 'Insight'}</div>
+      <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:${hSize}px;line-height:1.1;color:${textColor};flex:1;display:flex;align-items:center;">
+        <div>${headline}</div>
+      </div>
+      <!-- Left accent bar -->
+      <div style="position:absolute;left:0;top:${Math.round(h*0.3)}px;width:4px;height:${Math.round(h*0.38)}px;background:linear-gradient(180deg,${accent.main},${accent.dark},transparent);border-radius:0 2px 2px 0;"></div>
+      ${bodytext ? `<div style="font-family:'Montserrat',sans-serif;font-size:${Math.max(11,Math.round(hSize*0.3))}px;line-height:1.68;color:${subColor};margin-top:${Math.round(pad*0.45)}px;">${bodytext}</div>` : ''}
+      ${footerHTML(showFooter, showWatermark, pad, w, textColor, subColor, borderColor, accent, wmSize)}
+    </div>`;
+}
+
+function buildTeardownTemplate(type, headline, bodytext, tagtext, showFooter, showWatermark, showTagline, hSize, textColor, subColor, borderColor, accent, dark, w, h, pad, wmSize, scale) {
+  const isBad = type === 'bad';
+  const signalColor = isBad ? '#e74c3c' : '#27ae60';
+  const signalDark  = isBad ? '#c0392b' : '#1a7a3c';
+  const signalBg    = isBad ? 'rgba(192,57,43,0.1)' : 'rgba(26,122,60,0.1)';
+  const signalBorder= isBad ? 'rgba(192,57,43,0.3)' : 'rgba(26,122,60,0.3)';
+  const signalLabel = isBad ? '✕  Bad Ad' : '✓  Good Ad';
+  const signalSub   = isBad ? 'What went wrong' : 'The fix';
+  const cornerAccent= isBad ? '#c0392b' : '#1a7a3c';
+
+  return `
+    <div style="width:100%;height:100%;display:flex;flex-direction:column;padding:${pad}px;position:relative;">
+      <!-- Corner accent top-left -->
+      <div style="position:absolute;top:0;left:0;width:${Math.round(w*0.18)}px;height:4px;background:${signalColor};"></div>
+
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:${Math.round(pad*0.6)}px;">
+        <!-- Signal badge -->
+        <div style="display:flex;align-items:center;gap:8px;padding:5px 12px;background:${signalBg};border:1px solid ${signalBorder};border-radius:3px;">
+          <div style="font-family:'Montserrat',sans-serif;font-size:${Math.max(8,Math.round(w*0.018))}px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:${signalColor};">${signalLabel}</div>
+        </div>
+        <div style="font-family:'Montserrat',sans-serif;font-size:${Math.max(7,Math.round(w*0.013))}px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:${signalColor};opacity:0.65;padding-top:6px;">${signalSub}</div>
+      </div>
+
+      <!-- Divider line -->
+      <div style="width:100%;height:1px;background:linear-gradient(90deg,${signalColor},transparent);margin-bottom:${Math.round(pad*0.5)}px;opacity:0.35;"></div>
+
+      <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:${hSize}px;line-height:1.1;letter-spacing:-0.01em;color:${textColor};flex:1;display:flex;align-items:center;">
+        <div>${headline}</div>
+      </div>
+
+      ${bodytext ? `
+      <div style="margin-top:${Math.round(pad*0.45)}px;padding:${Math.round(pad*0.4)}px ${Math.round(pad*0.45)}px;background:${signalBg};border-left:3px solid ${signalColor};border-radius:0 3px 3px 0;">
+        <div style="font-family:'Montserrat',sans-serif;font-size:${Math.max(11,Math.round(hSize*0.28))}px;line-height:1.65;color:${subColor};">${bodytext}</div>
+      </div>` : ''}
+
+      ${footerHTML(showFooter, showWatermark, pad, w, textColor, subColor, `${signalBorder}`, accent, wmSize)}
+    </div>`;
+}
+
+function buildStatTemplate(headline, bodytext, tagtext, showFooter, showWatermark, showTagline, hSize, textColor, subColor, borderColor, accent, dark, w, h, pad, wmSize, scale, stattext, statlabel) {
+  const bigNumSize = Math.round(w * 0.18);
+  return `
+    <div style="width:100%;height:100%;display:flex;flex-direction:column;padding:${pad}px;position:relative;">
+      ${topBarHTML(accent)}
+      ${tagtext ? `<div style="display:inline-block;margin-bottom:${Math.round(pad*0.3)}px;padding:3px 10px;background:rgba(${hexToRgb(accent.main)},0.1);border:1px solid rgba(${hexToRgb(accent.main)},0.28);border-radius:3px;font-family:'Montserrat',sans-serif;font-size:${Math.max(8,Math.round(w*0.017))}px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:${accent.main};align-self:flex-start;">${tagtext}</div>` : ''}
+
+      <!-- Big stat -->
+      <div style="margin:${Math.round(pad*0.3)}px 0;display:flex;align-items:flex-end;gap:10px;">
+        <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:${bigNumSize}px;line-height:1;color:${accent.main};letter-spacing:-0.02em;">${stattext}</div>
+        ${statlabel ? `<div style="font-family:'Montserrat',sans-serif;font-size:${Math.max(10,Math.round(bigNumSize*0.22))}px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:${subColor};padding-bottom:${Math.round(bigNumSize*0.06)}px;line-height:1.3;">${statlabel}</div>` : ''}
+      </div>
+
+      <!-- Divider -->
+      <div style="width:${Math.round(w*0.12)}px;height:2px;background:${accent.main};margin-bottom:${Math.round(pad*0.45)}px;"></div>
+
+      <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:${Math.round(hSize*0.88)}px;line-height:1.14;color:${textColor};flex:1;display:flex;align-items:center;">
+        <div>${headline}</div>
+      </div>
+
+      ${bodytext ? `<div style="font-family:'Montserrat',sans-serif;font-size:${Math.max(11,Math.round(hSize*0.28))}px;line-height:1.68;color:${subColor};margin-top:${Math.round(pad*0.4)}px;">${bodytext}</div>` : ''}
+
+      ${footerHTML(showFooter, showWatermark, pad, w, textColor, subColor, borderColor, accent, wmSize)}
+    </div>`;
+}
+
+function buildCTATemplate(headline, bodytext, tagtext, showFooter, showWatermark, showTagline, hSize, textColor, subColor, borderColor, accent, dark, w, h, pad, wmSize, scale) {
+  return `
+    <div style="width:100%;height:100%;display:flex;flex-direction:column;padding:${pad}px;position:relative;overflow:hidden;">
+      <!-- Corner arc -->
+      <div style="position:absolute;top:0;right:0;width:${Math.round(w*0.32)}px;height:${Math.round(h*0.32)}px;border-bottom:1px solid rgba(${hexToRgb(accent.main)},0.12);border-left:1px solid rgba(${hexToRgb(accent.main)},0.12);border-radius:0 0 0 ${Math.round(w*0.28)}px;"></div>
+
+      ${topBarHTML(accent)}
+      ${tagtext ? `<div style="font-family:'Montserrat',sans-serif;font-size:${Math.max(8,Math.round(w*0.016))}px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:${accent.main};margin-bottom:${Math.round(pad*0.3)}px;">${tagtext}</div>` : ''}
+
+      <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:${hSize}px;line-height:1.1;letter-spacing:-0.01em;color:${textColor};flex:1;display:flex;align-items:center;">
+        <div>${highlightLastWord(headline, accent.main)}</div>
+      </div>
+
+      ${bodytext ? `<div style="font-family:'Montserrat',sans-serif;font-size:${Math.max(11,Math.round(hSize*0.3))}px;line-height:1.68;color:${subColor};margin-top:${Math.round(pad*0.45)}px;">${bodytext}</div>` : ''}
+
+      <!-- CTA button -->
+      <div style="margin-top:${Math.round(pad*0.65)}px;display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid ${accent.main};border-radius:2px;align-self:flex-start;">
+        <span style="font-family:'Montserrat',sans-serif;font-size:${Math.max(9,Math.round(w*0.017))}px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:${accent.main};">Work With Me</span>
+        <span style="color:${accent.main};font-size:1em;">→</span>
+      </div>
+
+      ${footerHTML(showFooter, showWatermark, pad, w, textColor, subColor, borderColor, accent, wmSize)}
+    </div>`;
+}
+
+/* ── DOWNLOAD ── */
+async function downloadPost() {
+  const canvas = document.getElementById('postCanvas');
+  const { w, h } = SIZES[state.size];
+  const previewScale = 520 / w;
+  const exportScale = state.exportQuality / previewScale;
+
+  const btn = document.querySelector('.dl-primary');
+  btn.textContent = 'Rendering...';
+
+  try {
+    // Load html2canvas dynamically
+    if (!window.html2canvas) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+        s.onload = resolve; s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    // Force font load before capture
+    await document.fonts.ready;
+
+    const c = await html2canvas(canvas, {
+      scale: exportScale,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: null,
+      logging: false,
+      width: canvas.offsetWidth,
+      height: canvas.offsetHeight,
+      onclone: (clonedDoc) => {
+        // Ensure all inline font-sizes are in px not relative units
+        const clonedCanvas = clonedDoc.getElementById('postInner');
+        if (clonedCanvas) {
+          clonedCanvas.style.fontFamily = "'Montserrat', sans-serif";
+        }
+      }
+    });
+
+    const link = document.createElement('a');
+    const hl = document.getElementById('headline').value.slice(0,28).replace(/[^a-z0-9]/gi,'_');
+    link.download = `PaxtonMwenda_${state.template}_${hl}_${state.size}_${state.exportQuality}x.png`;
+    link.href = c.toDataURL('image/png');
+    link.click();
+
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download PNG`;
+
+  } catch(e) {
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download PNG`;
+    alert('Download error: ' + e.message);
+  }
+}
+
+async function copyToClipboard() {
+  const canvas = document.getElementById('postCanvas');
+  const btn = document.querySelector('.dl-secondary');
+  btn.textContent = 'Copying...';
+  try {
+    if (!window.html2canvas) {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+        s.onload = resolve; s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    await document.fonts.ready;
+    const c = await html2canvas(canvas, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: null,
+      logging: false
+    });
+    c.toBlob(async (blob) => {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy`; }, 2200);
+      } catch {
+        btn.textContent = 'Not supported';
+        setTimeout(() => { btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy`; }, 2200);
+      }
+    });
+  } catch(e) {
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy`;
+    alert('Clipboard not supported. Use Download instead.');
+  }
+}
+
+/* ── INIT ── */
+document.getElementById('headlineSize').addEventListener('input', function() {
+  state.headlineSize = parseInt(this.value);
+});
+renderPost();
+</script>
+</body>
+</html>
